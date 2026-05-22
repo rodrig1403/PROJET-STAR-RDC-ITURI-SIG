@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PROJET STAR RDC - ITURI</title>
+
+<!-- ================= LEAFLET ================= -->
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<!-- ================= GEOCODER ================= -->
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css"/>
+
+<!-- ================= DRAW ================= -->
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"/>
+
+<style>
+
+/* ================= GLOBAL ================= */
+
+html,
+body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+}
+
+/* ================= MAP ================= */
+
+#map{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:1;
+}
+
+/* ================= HEADER ================= */
+
+#header{
+
+    position:absolute;
+
+    top:15px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    z-index:2000;
+
+    background:white;
+
+    padding:12px 24px;
+
+    border-radius:15px;
+
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    box-shadow:0 5px 18px rgba(0,0,0,0.25);
+}
+
+#header h2{
+    margin:0;
+    color:#b71c1c;
+    font-size:20px;
+    letter-spacing:0.5px;
+}
+
+/* ================= DASHBOARD ================= */
+
+#dashboard{
+
+    position:absolute;
+
+    top:95px;
+    left:15px;
+
+    width:195px;
+
+    max-height:70vh;
+
+    overflow-y:auto;
+
+    z-index:2000;
+
+    background:white;
+
+    padding:12px;
+
+    border-radius:14px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,0.25);
+}
+
+#dashboard h3{
+    margin-top:0;
+    margin-bottom:12px;
+    text-align:center;
+    color:#b71c1c;
+    font-size:15px;
+}
+
+.stat-box{
+
+    background:#fafafa;
+
+    margin-bottom:8px;
+
+    padding:8px 10px;
+
+    border-radius:8px;
+
+    border-left:5px solid #c62828;
+
+    font-size:12px;
+
+    box-shadow:0 2px 5px rgba(0,0,0,0.08);
+
+    transition:0.2s;
+}
+
+.stat-box:hover{
+    transform:translateX(3px);
+}
+
+/* ================= PRINT ================= */
+
+#printBtn{
+
+    position:absolute;
+
+    top:95px;
+    left:240px;
+
+    z-index:2000;
+
+    background:linear-gradient(
+    135deg,
+    #c62828,
+    #8e0000
+    );
+
+    color:white;
+
+    border:none;
+
+    padding:12px 18px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    box-shadow:0 5px 15px rgba(0,0,0,0.25);
+
+    transition:0.3s;
+}
+
+#printBtn:hover{
+    transform:scale(1.03);
+}
+
+/* ================= COORDONNEES ================= */
+
+#coords{
+
+    position:absolute;
+
+    bottom:70px;
+    left:20px;
+
+    z-index:2000;
+
+    background:white;
+
+    padding:10px 14px;
+
+    border-radius:10px;
+
+    font-size:12px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+}
+
+/* ================= FOOTER ================= */
+
+#footer{
+
+    position:absolute;
+
+    bottom:10px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    z-index:2000;
+
+    background:white;
+
+    padding:8px 18px;
+
+    border-radius:10px;
+
+    font-size:12px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+}
+
+/* ================= LEGENDE ================= */
+
+.info.legend{
+
+    background:white;
+
+    padding:10px 12px;
+
+    border-radius:12px;
+
+    line-height:18px;
+
+    font-size:12px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+}
+
+/* ================= CONTROLES ================= */
+
+.leaflet-top.leaflet-right{
+    top:70px;
+}
+
+.leaflet-control{
+    border-radius:10px !important;
+    overflow:hidden;
+}
+
+/* ================= OMBRE ================= */
+
+.leaflet-interactive{
+    filter:drop-shadow(1px 1px 2px rgba(0,0,0,0.4));
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+    #dashboard{
+        width:170px;
+    }
+
+    #printBtn{
+        left:205px;
+    }
+
+    #header h2{
+        font-size:15px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<div id="header">
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Flag_of_the_Democratic_Republic_of_the_Congo.svg"
+width="45">
+
+<h2>PROJET STAR RDC - ITURI</h2>
+
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+
+<div id="dashboard">
+
+<h3>Dashboard des Axes</h3>
+
+<div class="stat-box">
+🛣 <b>AXE IRUMU :</b> 49 Km
+</div>
+
+<div class="stat-box">
+🟨 Dalots : 12
+</div>
+
+<div class="stat-box">
+🔵 Ponceaux : 8
+</div>
+
+<div class="stat-box">
+<span style="color:#D50000;font-weight:bold;font-size:16px;">✚</span>
+IDB : 1
+</div>
+<div class="stat-box">
+🟢 Radiers : 3
+</div>
+
+<hr>
+
+<div class="stat-box">
+🛣 <b>AXE DJUGU :</b> 50 Km
+</div>
+
+<div class="stat-box">
+🟨 Dalots : 17
+</div>
+
+<div class="stat-box">
+🔵 Ponceaux : 1
+</div>
+
+<hr>
+
+<div class="stat-box">
+🔴 Zones à risque : 4
+</div>
+
+<div class="stat-box">
+🟠 Zones d'emprunt : 3
+</div>
+
+<div class="stat-box">
+📍 Total Routes : 99 Km
+</div>
+
+</div>
+
+<!-- ================= PRINT ================= -->
+
+<button id="printBtn" onclick="window.print()">
+🖨 Imprimer
+</button>
+
+<!-- ================= COORDS ================= -->
+
+<div id="coords">
+Coordonnées : --
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<div id="footer">
+Réalisé avec PostgreSQL • GeoServer • Leaflet
+</div>
+
+<!-- ================= MAP ================= -->
+
+<div id="map"></div>
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<script>
+
+/* ================= MAP ================= */
+
+var map = L.map('map').setView([1.45,30.30],10);
+
+/* ================= BASEMAPS ================= */
+
+var carto = L.tileLayer(
+'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+{
+    attribution:'© CartoDB'
+}).addTo(map);
+
+var osm = L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+});
+
+var topo = L.tileLayer(
+'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenTopoMap'
+});
+
+var esri = L.tileLayer(
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{
+    attribution:'© Esri'
+});
+
+var satellite = L.tileLayer(
+'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+{
+    maxZoom:20,
+    subdomains:['mt0','mt1','mt2','mt3']
+});
+
+
+/* ================= ROUTE IRUMU ================= */
+
+var routeIrumu = L.layerGroup().addTo(map);
+
+fetch("data/route_irumu.geojson")
+.then(response => response.json())
+.then(data => {
+
+    var geojson = L.geoJSON(data, {
+
+        style: {
+            color:"#d32f2f",
+            weight:4,
+            opacity:1
+        },
+
+        onEachFeature: function(feature, layer){
+
+            var p = feature.properties || {};
+
+            // ROUTE EN ARRIÈRE-PLAN
+            layer.bringToBack();
+
+            layer.bindPopup(
+                "<b>🛣 Axe :</b> IRUMU"
+            );
+
+        }
+
+    });
+
+    routeIrumu.addLayer(geojson);
+
+});
+
+
+/* ================= ROUTE DJUGU ================= */
+
+var routeDjugu = L.layerGroup().addTo(map);
+
+fetch("data/route_djugu.geojson")
+.then(response => response.json())
+.then(data => {
+
+    var geojson = L.geoJSON(data, {
+
+        style: {
+            color:"#d32f2f",
+            weight:4,
+            opacity:1
+        },
+
+        onEachFeature: function(feature, layer){
+
+            var p = feature.properties || {};
+
+            // ROUTE EN ARRIÈRE-PLAN
+            layer.bringToBack();
+
+            layer.bindPopup(
+                "<b>🛣 Axe :</b> DJUGU"
+            );
+
+        }
+
+    });
+
+    routeDjugu.addLayer(geojson);
+
+});
+
+
+/* ================= OUVRAGES IRUMU ================= */
+
+var ouvragesIrumu = L.layerGroup().addTo(map);
+
+fetch("data/ouvrages_irumu.geojson")
+.then(response => response.json())
+.then(data => {
+
+    var geojson = L.geoJSON(data, {
+
+        pointToLayer: function(feature, latlng){
+
+            var p = feature.properties || {};
+
+            // NORMALISATION
+            var type = (p.Type || "").toLowerCase().trim();
+
+            // COULEURS
+            var color =
+                type.includes("dalot") ? "#fbc02d" :
+                type.includes("ponceau") ? "#1976d2" :
+                type.includes("radier") ? "#2e7d32" :
+                type.includes("idb") ? "#d50000" :
+                type.includes("risque") ? "#ff0000" :
+                type.includes("emprunt") ? "#ff9800" :
+                "#9e9e9e";
+
+            /* ================= DALOT = PETIT CARRÉ ================= */
+
+            if(type.includes("dalot")){
+
+                return L.marker(latlng, {
+
+                    icon: L.divIcon({
+
+                        className:'',
+
+                        html: `
+                        <div style="
+                            width:10px;
+                            height:10px;
+                            background:#fbc02d;
+                            border:1px solid #000;
+                        "></div>
+                        `,
+
+                        iconSize:[10,10],
+                        iconAnchor:[5,5]
+
+                    })
+
+                });
+
+            }
+
+            /* ================= IDB = PETIT + ROUGE ================= */
+
+            if(type.includes("idb")){
+
+                return L.marker(latlng, {
+
+                    icon: L.divIcon({
+
+                        className:'',
+
+                        html: `
+                        <div style="
+                            color:red;
+                            font-size:16px;
+                            font-weight:bold;
+                            line-height:1;
+                            text-align:center;
+                        ">
+                            +
+                        </div>
+                        `,
+
+                        iconSize:[16,16],
+                        iconAnchor:[8,8]
+
+                    })
+
+                });
+
+            }
+
+            /* ================= ENTREE = PETIT CERCLE BLANC ================= */
+
+            if(type.includes("entree") || type.includes("entrée")){
+
+                return L.circleMarker(latlng, {
+
+                    radius:4,
+                    fillColor:"#ffffff",
+                    color:"#000000",
+                    weight:1,
+                    opacity:1,
+                    fillOpacity:1
+
+                });
+
+            }
+
+            /* ================= AUTRES OUVRAGES ================= */
+
+            return L.circleMarker(latlng, {
+
+                radius:4,
+                fillColor: color,
+                color: "#ffffff",
+                weight: 1,
+                opacity: 1,
+                fillOpacity: 0.9
+
+            });
+
+        },
+
+        onEachFeature: function(feature, layer){
+
+            var p = feature.properties || {};
+
+            // INFOBULLE
+            layer.bindTooltip(
+                "<b>PK :</b> " + (p.PK || "N/A") +
+                "<br><b>Village :</b> " + (p.Village || "N/A") +
+                "<br><b>Type :</b> " + (p.Type || "N/A"),
+                { direction: "top", opacity: 0.95 }
+            );
+
+            // POPUP
+            layer.bindPopup(
+                "<div style='font-size:13px'>" +
+                "<b>📍 PK :</b> " + (p.PK || "N/A") +
+                "<br><b>🏘 Village :</b> " + (p.Village || "N/A") +
+                "<br><b>🛠 Type :</b> " + (p.Type || "N/A") +
+                "</div>"
+            );
+
+        }
+
+    });
+
+    ouvragesIrumu.addLayer(geojson);
+
+});
+
+
+/* ================= OUVRAGES DJUGU ================= */
+
+var ouvragesDjugu = L.layerGroup().addTo(map);
+
+fetch("data/ouvrages_djugu.geojson")
+.then(response => response.json())
+.then(data => {
+
+    var geojson = L.geoJSON(data, {
+
+        pointToLayer: function(feature, latlng){
+
+            var p = feature.properties || {};
+
+            // NORMALISATION
+            var type = (p.Type || "").toLowerCase().trim();
+
+            // COULEURS
+            var color =
+                type.includes("dalot") ? "#fbc02d" :
+                type.includes("ponceau") ? "#1976d2" :
+                type.includes("radier") ? "#2e7d32" :
+                type.includes("idb") ? "#d50000" :
+                type.includes("risque") ? "#ff0000" :
+                type.includes("emprunt") ? "#ff9800" :
+                "#9e9e9e";
+
+            /* ================= DALOT = PETIT CARRÉ ================= */
+
+            if(type.includes("dalot")){
+
+                return L.marker(latlng, {
+
+                    icon: L.divIcon({
+
+                        className:'',
+
+                        html: `
+                        <div style="
+                            width:10px;
+                            height:10px;
+                            background:#fbc02d;
+                            border:1px solid #000;
+                        "></div>
+                        `,
+
+                        iconSize:[10,10],
+                        iconAnchor:[5,5]
+
+                    })
+
+                });
+
+            }
+
+            /* ================= IDB = PETIT + ROUGE ================= */
+
+            if(type.includes("idb")){
+
+                return L.marker(latlng, {
+
+                    icon: L.divIcon({
+
+                        className:'',
+
+                        html: `
+                        <div style="
+                            color:red;
+                            font-size:16px;
+                            font-weight:bold;
+                            line-height:1;
+                            text-align:center;
+                        ">
+                            +
+                        </div>
+                        `,
+
+                        iconSize:[16,16],
+                        iconAnchor:[8,8]
+
+                    })
+
+                });
+
+            }
+
+            /* ================= ENTREE = PETIT CERCLE BLANC ================= */
+
+            if(type.includes("entree") || type.includes("entrée")){
+
+                return L.circleMarker(latlng, {
+
+                    radius:4,
+                    fillColor:"#ffffff",
+                    color:"#000000",
+                    weight:1,
+                    opacity:1,
+                    fillOpacity:1
+
+                });
+
+            }
+
+            /* ================= AUTRES OUVRAGES ================= */
+
+            return L.circleMarker(latlng, {
+
+                radius:4,
+                fillColor: color,
+                color: "#ffffff",
+                weight: 1,
+                opacity: 1,
+                fillOpacity: 0.9
+
+            });
+
+        },
+
+        onEachFeature: function(feature, layer){
+
+            var p = feature.properties || {};
+
+            // INFOBULLE
+            layer.bindTooltip(
+                "<b>PK :</b> " + (p.PK || "N/A") +
+                "<br><b>Village :</b> " + (p.Village || "N/A") +
+                "<br><b>Type :</b> " + (p.Type || "N/A"),
+                { direction: "top", opacity: 0.95 }
+            );
+
+            // POPUP
+            layer.bindPopup(
+                "<div style='font-size:13px'>" +
+                "<b>📍 PK :</b> " + (p.PK || "N/A") +
+                "<br><b>🏘 Village :</b> " + (p.Village || "N/A") +
+                "<br><b>🛠 Type :</b> " + (p.Type || "N/A") +
+                "</div>"
+            );
+
+        }
+
+    });
+
+    ouvragesDjugu.addLayer(geojson);
+
+});
+
+
+/* ================= COUCHES ================= */
+
+L.control.layers(
+
+{
+    "CartoDB Light":carto,
+    "OpenStreetMap":osm,
+    "Topographique":topo,
+    "ESRI Satellite":esri,
+    "Google Satellite":satellite
+},
+
+{
+    "Route Irumu":routeIrumu,
+    "Ouvrages Irumu":ouvragesIrumu,
+    "Route Djugu":routeDjugu,
+    "Ouvrages Djugu":ouvragesDjugu
+}
+
+).addTo(map);
+
+/* ================= ECHELLE ================= */
+
+L.control.scale({
+    metric:true,
+    imperial:false
+}).addTo(map);
+
+/* ================= RECHERCHE ================= */
+
+L.Control.geocoder({
+    defaultMarkGeocode:true
+}).addTo(map);
+
+/* ================= DRAW ================= */
+
+var drawnItems = new L.FeatureGroup();
+
+map.addLayer(drawnItems);
+
+var drawControl = new L.Control.Draw({
+
+    position:'topright',
+
+    draw:{
+        polygon:true,
+        polyline:true,
+        rectangle:true,
+        circle:false,
+        marker:true
+    },
+
+    edit:{
+        featureGroup:drawnItems
+    }
+
+});
+
+map.addControl(drawControl);
+
+map.on(L.Draw.Event.CREATED,function(e){
+
+    drawnItems.addLayer(e.layer);
+
+});
+
+/* ================= COORDONNEES ================= */
+
+map.on('mousemove',function(e){
+
+    document.getElementById('coords').innerHTML =
+
+    "Latitude : " +
+    e.latlng.lat.toFixed(5) +
+
+    " | Longitude : " +
+    e.latlng.lng.toFixed(5);
+
+});
+
+
+/* ================= BOUSSOLE ================= */
+
+var compass = L.control({
+    position:'bottomright'
+});
+
+compass.onAdd = function(map){
+
+    var div = L.DomUtil.create('div','info legend');
+
+    div.innerHTML = `
+
+    <div style="text-align:center;">
+
+        <svg width="65"
+             height="65"
+             viewBox="0 0 100 100">
+
+            <circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="white"
+                stroke="black"
+                stroke-width="2"/>
+
+            <polygon
+                points="50,10 60,50 50,40 40,50"
+                fill="red"/>
+
+            <polygon
+                points="50,90 60,50 50,60 40,50"
+                fill="black"/>
+
+            <text
+                x="50"
+                y="24"
+                text-anchor="middle"
+                font-size="14"
+                font-weight="bold">
+
+                N
+
+            </text>
+
+        </svg>
+
+    </div>
+
+    `;
+
+    return div;
+};
+
+compass.addTo(map);
+
+/* ================= LEGENDE ================= */
+
+var legend = L.control({
+    position:'bottomright'
+});
+
+legend.onAdd = function(map){
+
+    var div = L.DomUtil.create('div','info legend');
+
+    div.innerHTML = `
+
+    <h4 style="
+    margin:0 0 8px 0;
+    text-align:center;
+    color:#b71c1c;
+    font-size:13px;
+    ">
+
+    LÉGENDE
+
+    </h4>
+
+    <div style="margin-bottom:6px;">
+    🟨 Dalot
+    </div>
+
+    <div style="margin-bottom:6px;">
+    🔵 Ponceau
+    </div>
+
+    <div style="margin-bottom:6px;">
+    <span style="color:#D50000;font-weight:bold;font-size:18px;">✚</span>
+    IDB
+    </div>
+
+    <div style="margin-bottom:6px;">
+    🟢 Radier
+    </div>
+
+    <div style="margin-bottom:6px;">
+    🔴 Zone à risque
+    </div>
+
+    <div style="margin-bottom:6px;">
+    🟠 Zone d'emprunt
+    </div>
+
+    <div style="margin-top:8px;">
+
+    <svg width="50" height="10">
+    <line x1="0"
+    y1="5"
+    x2="50"
+    y2="5"
+    stroke="#1976d2"
+    stroke-width="2"
+    stroke-dasharray="5,3"/>
+    </svg>
+
+    Ruisseau
+
+    </div>
+
+    <div style="margin-top:8px;">
+
+    <svg width="50" height="12">
+    <line x1="0"
+    y1="6"
+    x2="50"
+    y2="6"
+    stroke="#d32f2f"
+    stroke-width="4"/>
+    </svg>
+
+    Axe routier
+
+    </div>
+
+    `;
+
+    return div;
+};
+
+legend.addTo(map);
+
+
+</script>
+</body>
+</html>
